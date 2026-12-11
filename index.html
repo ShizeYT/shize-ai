@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shize AI — ИИ-ассистент для текста, кода и фото</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1d5cff">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="description" content="Shize AI (Size AI) — бесплатный ИИ-чат на русском: отвечает на вопросы, пишет тексты и код, разбирает фото, рисует векторные картинки.">
+<meta property="og:title" content="Shize AI — ИИ-ассистент">
+<meta property="og:description" content="Чат с ИИ на русском: тексты, код, анализ фото, векторные картинки.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d5cff'/%3E%3Cstop offset='1' stop-color='%2300b2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='7' fill='url(%23g)'/%3E%3Cpath d='M17 7.5c-.9-.9-2.3-1.4-3.9-1.4-2.4 0-3.9 1.2-3.9 3 0 4.2 8.6 2.1 8.6 6.4 0 1.9-1.7 3.2-4.2 3.2-1.9 0-3.4-.6-4.5-1.8' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#f3f7ff; --panel:#ffffff; --side:#e9f0ff; --ink:#0b1b3a; --mute:#5a6b8c;
+  --line:#d5e1fa; --blue:#1d5cff; --blue2:#00b2ff; --blue-soft:#dfe9ff; --user:#1d5cff; --user-ink:#fff;
+  --shadow:0 10px 40px rgba(29,92,255,.12);
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#050d22; --panel:#0b1736; --side:#08122b; --ink:#e8efff; --mute:#8fa3cc;
+  --line:#1b2c57; --blue:#4d83ff; --blue2:#27c4ff; --blue-soft:#12255a; --user:#2b67ff; --user-ink:#fff;
+  --shadow:0 10px 40px rgba(0,0,0,.4); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#050d22; --panel:#0b1736; --side:#08122b; --ink:#e8efff; --mute:#8fa3cc;
+  --line:#1b2c57; --blue:#4d83ff; --blue2:#27c4ff; --blue-soft:#12255a; --user:#2b67ff; --user-ink:#fff;
+  --shadow:0 10px 40px rgba(0,0,0,.4); color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
+.app{display:flex;height:100%}
+.side{width:280px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px;gap:14px;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--blue2));display:grid;place-items:center;color:#fff;box-shadow:0 6px 18px rgba(29,92,255,.45)}
+.new{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:11px 14px;font-weight:600}
+.new:hover{border-color:var(--blue)}
+.hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.hist h4{margin:6px 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.hist button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.hist button:hover{background:var(--blue-soft)}
+.hist button[aria-current="true"]{background:var(--blue-soft);font-weight:600}
+.empty-h{color:var(--mute);font-size:14px;padding:0 10px}
+.theme{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;font-size:14px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.top{display:none;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.top .menu{background:none;border:0;padding:6px;border-radius:8px}
+.scroll{flex:1;overflow:auto;padding:24px 20px 8px}
+.wrap{max-width:780px;margin:0 auto}
+.hero{padding-top:9vh;position:relative}
+.hero::before{content:"";position:absolute;left:-60px;top:2vh;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,var(--blue2) 0%,var(--blue) 45%,transparent 70%);opacity:.22;filter:blur(30px);z-index:0}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.035em;margin:0 0 10px;font-weight:800}
+.grad{background:linear-gradient(100deg,var(--blue),var(--blue2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0 0 28px;color:var(--mute);font-size:19px;max-width:520px}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.chip{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px;min-height:96px}
+.chip:hover{border-color:var(--blue);box-shadow:var(--shadow)}
+.chip b{font-weight:700}
+.chip span{color:var(--mute);font-size:14px}
+.msg{display:flex;gap:12px;margin:0 0 22px}
+.msg.user{justify-content:flex-end}
+.av{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--blue),var(--blue2));flex-shrink:0;display:grid;place-items:center;color:#fff;margin-top:2px}
+.bubble{max-width:100%;overflow-wrap:anywhere}
+.user .bubble{background:var(--user);color:var(--user-ink);padding:10px 16px;border-radius:20px 20px 6px 20px;max-width:80%;white-space:pre-wrap}
+.ai .bubble{flex:1;min-width:0}
+.bubble p{margin:0 0 10px}
+.bubble pre{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:14px;margin:8px 0}
+.bubble code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:var(--blue-soft);padding:1px 5px;border-radius:6px}
+.bubble pre code{background:none;padding:0}
+.dots{display:inline-flex;gap:4px;padding:8px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--blue);animation:b 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.err{color:#d93a3a}
+.bar{padding:10px 20px 18px}
+.box{max-width:780px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:8px 8px 8px 20px;display:flex;align-items:flex-end;gap:8px;box-shadow:var(--shadow)}
+.box:focus-within{border-color:var(--blue)}
+textarea{flex:1;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;max-height:160px;padding:9px 0;min-height:24px}
+textarea::placeholder{color:var(--mute)}
+.send{width:42px;height:42px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;display:grid;place-items:center;flex-shrink:0}
+.send:disabled{opacity:.4;cursor:default}
+.clip{width:42px;height:42px;border-radius:50%;border:0;background:none;color:var(--mute);display:grid;place-items:center;flex-shrink:0}
+.clip:hover{background:var(--blue-soft);color:var(--blue)}
+.clip[hidden]{display:none}
+.thumbs{max-width:780px;margin:0 auto 8px;display:flex;gap:10px;flex-wrap:wrap}
+.thumbs:empty{display:none}
+.th{position:relative}
+.th img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:15px;line-height:1;display:grid;place-items:center;padding:0}
+.pics{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pics:first-child{margin-top:0}
+.pics img{max-width:200px;max-height:200px;border-radius:12px;display:block}
+body.drag .box{border-color:var(--blue2);box-shadow:0 0 0 4px var(--blue-soft)}
+.tb{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.tb select,.tb button{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;color:var(--ink);font:inherit;font-size:14px}
+.tb .sp{flex:1}
+.acts{display:flex;gap:2px;margin-top:2px;flex-wrap:wrap}
+.acts button{background:none;border:0;color:var(--mute);border-radius:8px;padding:4px 8px;font-size:13px}
+.acts button:hover{background:var(--blue-soft);color:var(--blue)}
+.th .f{width:64px;height:64px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;font-size:11px;padding:4px;text-align:center;word-break:break-all;overflow:hidden}
+.clip.on{color:#d93a3a;background:var(--blue-soft)}
+.bubble ul,.bubble ol{margin:0 0 10px;padding-left:22px}
+.bubble h4{margin:12px 0 6px;font-size:17px}
+.hist .r{display:flex;align-items:center}
+.hist .r .t{flex:1;min-width:0}
+.hist .r .del{flex:0;opacity:.5;padding:6px 8px;color:var(--mute)}
+.hist .r .del:hover{opacity:1;color:#d93a3a}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes cur{50%{opacity:0}}
+.msg{animation:in .3s ease backwards}
+.hero h1{animation:in .5s ease backwards}
+.hero p{animation:in .5s .08s ease backwards}
+.chip{animation:in .5s ease backwards}
+.chip:nth-child(2){animation-delay:.07s}.chip:nth-child(3){animation-delay:.14s}.chip:nth-child(4){animation-delay:.21s}
+.chip:hover{transform:translateY(-2px)}
+button,select{transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s}
+.send:active{transform:scale(.92)}
+.bubble.live::after{content:"";display:inline-block;width:8px;height:18px;margin-left:3px;vertical-align:-3px;border-radius:2px;background:linear-gradient(var(--blue),var(--blue2));animation:cur 1s steps(2) infinite}
+.bubble.live:has(.dots)::after{display:none}
+.q{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.hist .r .del.on{opacity:1;color:var(--blue)}
+.ren{flex:1;min-width:0;padding:7px 8px;border:1px solid var(--blue);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.cm{display:flex;flex-direction:column;gap:8px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.cm[hidden]{display:none}
+.cm input,.cm textarea{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);font:inherit}
+.cm textarea{min-height:56px}
+.cm .row{display:flex;gap:8px}
+.cm button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.cm #cms{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:0}
+.svgbox{margin:8px 0}
+.svgbox img{display:block;max-width:min(100%,440px);background:#fff;border-radius:14px;border:1px solid var(--line)}
+.svgbox details{margin-top:6px;font-size:14px;color:var(--mute)}
+.bubble table{border-collapse:collapse;display:block;overflow-x:auto;margin:8px 0}
+.bubble th,.bubble td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.bubble th{background:var(--blue-soft)}
+iframe.prev{width:100%;height:320px;border:1px solid var(--line);border-radius:12px;background:#fff;margin:6px 0}
+.auth{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:var(--bg);overflow:auto}
+.auth::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,var(--blue2),var(--blue) 45%,transparent 70%);opacity:.2;filter:blur(40px);top:-120px;left:-120px}
+.auth[hidden]{display:none}
+.acard{position:relative;width:100%;max-width:400px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.acard h2{margin:6px 0 0;font-size:26px;letter-spacing:-.02em}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px}
+.tabs button{border:0;background:none;padding:8px;border-radius:9px;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 6px rgba(29,92,255,.18)}
+.acard form{display:flex;flex-direction:column;gap:12px}
+.acard label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.acard label[hidden]{display:none}
+.acard input{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--bg);color:var(--ink);font:inherit;font-weight:400}
+.aerr{color:#d93a3a;font-size:14px;min-height:20px}
+.aerr.ok{color:#1a9a55}
+.asub{border:0;border-radius:14px;padding:12px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue2))}
+.anote{margin:0;color:var(--mute);font-size:12.5px}
+.me{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 8px 8px 12px;font-size:14px}
+.me span{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me button{border:0;background:var(--blue-soft);border-radius:8px;padding:5px 10px;font-size:13px;flex-shrink:0}
+.dlapp{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:10px 12px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue2))}
+.dlbox{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:20px;background:rgba(0,10,40,.5)}
+.dlbox[hidden]{display:none}
+.dlbox p{margin:0;font-size:15px}
+.dlbox ol{margin:0;padding-left:20px;font-size:15px}
+.note{text-align:center;color:var(--mute);font-size:12px;margin-top:8px}
+.scrim{display:none}
+@media (max-width:820px){
+  .side{position:fixed;z-index:20;left:0;top:0;bottom:0;transform:translateX(-100%);transition:transform .2s;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+  body.open .side{transform:none}
+  body.open .scrim{display:block;position:fixed;inset:0;background:rgba(0,10,40,.45);z-index:15}
+  .top{display:flex}
+  .chips{grid-template-columns:1fr}
+  .hero{padding-top:3vh}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="auth" id="auth" role="dialog" aria-modal="true" aria-labelledby="atitle">
+  <div class="acard">
+    <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7.5c-.9-.9-2.3-1.4-3.9-1.4-2.4 0-3.9 1.2-3.9 3 0 4.2 8.6 2.1 8.6 6.4 0 1.9-1.7 3.2-4.2 3.2-1.9 0-3.4-.6-4.5-1.8"/></svg></div>Shize AI</div>
+    <h2 id="atitle">Добро пожаловать</h2>
+    <div class="tabs" role="tablist"><button id="tin" type="button" role="tab" aria-selected="true">Вход</button><button id="tup" type="button" role="tab" aria-selected="false">Регистрация</button></div>
+    <form id="af" novalidate>
+      <label id="anw" hidden>Имя<input id="anm" autocomplete="name" maxlength="40"></label>
+      <label>Почта<input id="aem" type="email" autocomplete="email"></label>
+      <label>Пароль<input id="apw" type="password" autocomplete="current-password"></label>
+      <div class="aerr" id="aerr" role="alert"></div>
+      <button class="asub" id="asub" type="submit">Войти</button>
+    </form>
+    <p class="anote">Аккаунт хранится только в этом браузере, пароль — в защищённом виде.</p>
+  </div>
+</div>
+<div class="dlbox" id="dlbox" hidden role="dialog" aria-modal="true" aria-labelledby="dlt">
+  <div class="acard">
+    <h2 id="dlt">Скачать Shize AI</h2>
+    <p>Нажмите значок установки в адресной строке браузера (монитор со стрелкой) или откройте меню → «Установить Shize AI» / «Сохранить и поделиться» → «Установить страницу как приложение». Ярлык появится на рабочем столе и в списке приложений.</p><p>Работает в Chrome, Edge и других браузерах на Chromium. На iPhone в Safari: «Поделиться» → «На экран Домой».</p>
+    <button class="asub" id="dlx" type="button">Понятно</button>
+  </div>
+</div>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7.5c-.9-.9-2.3-1.4-3.9-1.4-2.4 0-3.9 1.2-3.9 3 0 4.2 8.6 2.1 8.6 6.4 0 1.9-1.7 3.2-4.2 3.2-1.9 0-3.4-.6-4.5-1.8"/></svg></div>Shize AI</div>
+    <button class="new" id="newChat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Новый чат</button>
+    <input class="q" id="q" type="search" placeholder="Поиск по чатам" aria-label="Поиск по чатам">
+    <div class="hist" id="hist"></div>
+    <button class="dlapp" id="dlapp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span id="dlt2">Скачать Shize AI</span></button>
+    <div class="me"><span id="meName"></span><button id="out">Выйти</button></div>
+    <button class="theme" id="theme"><span>Тема</span><span id="themeVal">Авто</span></button>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <div class="top"><button class="menu" id="menu" aria-label="Открыть меню"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><b>Shize AI</b></div>
+    <div class="tb"><select id="model" aria-label="Модель"><option value="quick">Быстрая</option><option value="default" selected>Основная</option><option value="complex">Продвинутая</option></select><select id="mode" aria-label="Режим"><option value="">Обычный чат</option><option value="code">Программист</option><option value="tr">Переводчик</option><option value="wr">Писатель</option><option value="tu">Репетитор</option><option value="an">Аналитик</option><option value="draw">Рисовать (SVG)</option><option value="__new">+ Свой режим…</option></select><span class="sp"></span><button id="exp">Скачать чат</button></div>
+    <div class="cm" id="cm" hidden><input id="cmn" placeholder="Название режима" maxlength="30"><textarea id="cmt" rows="2" placeholder="Инструкции: как должен вести себя ассистент"></textarea><div class="row"><button id="cms">Сохранить режим</button><button id="cmx">Отмена</button></div></div>
+    <div class="scroll" id="scroll"><div class="wrap" id="feed"></div></div>
+    <div class="bar">
+      <div class="thumbs" id="thumbs"></div>
+      <div class="box">
+        <button class="clip" id="clip" hidden aria-label="Прикрепить фото"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="1.8"/><path d="M21 15l-5-5L5 21"/></svg></button>
+        <input type="file" id="file" accept="image/*,.txt,.md,.csv,.json,.js,.py,.html,.css" multiple hidden>
+        <button class="clip" id="mic" hidden aria-label="Голосовой ввод"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <textarea id="input" rows="1" placeholder="Спросите или перетащите фото сюда" aria-label="Сообщение"></textarea>
+        <button class="send" id="send" aria-label="Отправить" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+      <div class="note">Shize AI может ошибаться. Проверяйте важную информацию.</div>
+    </div>
+  </main>
+</div>
+<script>
+(function(){
+var API='/api/chat';
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwa=e});
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})});
+var standalone=window.matchMedia&&matchMedia('(display-mode: standalone)').matches;
+if(standalone){var st=document.createElement('style');st.textContent='#dlapp{display:none}';document.head.appendChild(st)}
+function toURL(f){return new Promise(function(ok,no){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.85))};im.onerror=no;im.src=u})}
+async function sample(msgs,o){
+  o=o||{};var acc='',imgs=[];
+  try{if(o.images&&o.images.length)imgs=await Promise.all(o.images.map(toURL))}catch(e){throw {code:'image_rejected'}}
+  var res;
+  try{res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:o.signal,body:JSON.stringify({messages:msgs,images:imgs,tier:o.modelTier||'default'})})}
+  catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled',text:acc};throw {code:'none'}}
+  if(res.status===429)throw {code:'rate_limited'};
+  if(!res.ok||!res.body)throw {code:'none'};
+  var rd=res.body.getReader(),dec=new TextDecoder(),buf='';
+  try{
+    for(;;){
+      var x=await rd.read();if(x.done)break;
+      buf+=dec.decode(x.value,{stream:true});
+      var lines=buf.split('\n');buf=lines.pop();
+      for(var i=0;i<lines.length;i++){
+        var l=lines[i].trim();if(l.indexOf('data:')!==0)continue;
+        var d=l.slice(5).trim();if(d==='[DONE]')continue;
+        try{var j=JSON.parse(d),t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t){acc+=t;if(o.onText)o.onText({text:acc})}}catch(e){}
+      }
+    }
+  }catch(e){if(e&&e.name==='AbortError')throw {code:'cancelled',text:acc};throw {code:'none'}}
+  if(!acc)throw {code:'none'};
+  return {text:acc};
+}
+sample.limits=async function(){return {images:{maxCount:4,mediaTypes:['image/jpeg','image/png','image/webp','image/gif']}}};
+var DL={save:async function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data],{type:'text/plain'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}};
+var DK={install:{
+  state:async function(){return standalone?'installed':(window.__pwa?'available':'unavailable')},
+  request:async function(){var e=window.__pwa;if(!e)return 'unavailable';e.prompt();var c=await e.userChoice;window.__pwa=null;return c.outcome==='accepted'?'installed':'dismissed'},
+  open:async function(){}
+}};
+function dictation(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  var rec=new SR(),fin=function(){},stt=function(){};
+  rec.lang='ru-RU';rec.interimResults=false;
+  rec.onresult=function(e){var t='';for(var i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)t+=e.results[i][0].transcript;if(t)fin({text:t})};
+  rec.onstart=function(){stt({state:'listening'})};
+  rec.onend=function(){stt({state:'idle'})};
+  return {onFinal:function(f){fin=f},onState:function(f){stt=f},start:function(){try{rec.start()}catch(e){}return Promise.resolve()},stop:function(){try{rec.stop()}catch(e){}}};
+}
+window.claude={use:async function(n){
+  if(n==='sample')return sample;
+  if(n==='downloads')return DL;
+  if(n==='desktop')return DK;
+  if(n==='dictation')return dictation();
+  return null;
+}};
+})();
+</script>
+<script>
+(function(){
+  var SYS="Ты Shize AI — дружелюбный и точный ИИ-ассистент. Отвечай на языке пользователя, понятно и по делу. Ты умеешь смотреть и анализировать фото, которые прикрепляет пользователь: описывай, читай текст, решай задачи по картинке. Правила честности: если пользователь просит то, что ты не можешь сделать надёжно или вообще, прямо скажи «Я этого не умею» и коротко объясни почему, без выдумок и без имитации. Ты НЕ можешь: создавать фотографии и растровые картинки, видео и музыку; искать в интернете и открывать ссылки; узнавать текущие новости, курсы и погоду; пользоваться почтой, календарём, картами и другими сервисами; помнить прошлые чаты; читать PDF и Word-файлы (только фото и текстовые файлы); совершать звонки и покупки; запускать код. Если не уверен в факте, цифре или источнике, так и скажи и не придумывай. Если спросят, кто ты: ты ассистент Shize AI, ответы которого формирует модель Gemini от Google. Для кода используй блоки ```.\n\n";
+  var chats=[],cur=null,busy=false,sampleP=null,sampleFn=null,pics=[],imgOK=false,maxN=4,ctl=null;
+  var CK='shize.chats',user=null;
+  var ARROW='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',STOP='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  var MODES={'':'',code:'Сейчас ты эксперт-программист: пиши чистый код и коротко объясняй. ',tr:'Сейчас ты переводчик: переводи точно, сохраняй тон, объясняй нюансы. ',wr:'Сейчас ты редактор и писатель: помогай с текстом, стилем и структурой. ',tu:'Сейчас ты терпеливый репетитор: объясняй шаг за шагом и проверяй понимание. ',an:'Сейчас ты аналитик: разбирай данные и аргументы, делай выводы по пунктам. '};
+  function isImg(f){return /^image\//.test(f.type)}
+  function save(){if(!user)return;try{localStorage.setItem(CK,JSON.stringify(chats.slice(-40)))}catch(e){}}
+  function done(){busy=false;send.classList.remove('stop');send.setAttribute('aria-label','Отправить');send.innerHTML=ARROW;grow();input.focus()}
+  function addActs(b,text){
+    var a=document.createElement('div');a.className='acts';
+    function btn(t,fn){var x=document.createElement('button');x.textContent=t;x.onclick=function(){fn(x)};a.appendChild(x)}
+    btn('Копировать',function(x){try{navigator.clipboard.writeText(text).then(function(){x.textContent='Скопировано'},function(){x.textContent='Не вышло'})}catch(e){x.textContent='Не вышло'}});
+    btn('Озвучить',function(x){try{var S=window.speechSynthesis;if(S.speaking){S.cancel();return}var u=new SpeechSynthesisUtterance(text.replace(/[`*#]/g,''));u.lang=/[а-яё]/i.test(text)?'ru-RU':'en-US';S.speak(u)}catch(e){x.remove()}});
+    if(cur&&cur.msgs.length&&cur.msgs[cur.msgs.length-1].content===text)btn('Повторить',function(){if(busy)return;cur.msgs.pop();feed.lastElementChild.remove();ask(cur.msgs[cur.msgs.length-1].content,true)});
+    b.appendChild(a);
+  }
+  var $=function(i){return document.getElementById(i)};
+  var feed=$('feed'),scroll=$('scroll'),input=$('input'),send=$('send'),hist=$('hist');
+  var ideas=[
+    ["Объясни простыми словами","Как работают нейросети?"],
+    ["Напиши код","Функция на Python для поиска простых чисел"],
+    ["Помоги с текстом","Составь вежливое письмо с переносом встречи"],
+    ["Придумай идею","Название и концепция для мобильного приложения"]
+  ];
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  function md(t){
+    var parts=t.split('```'),out='';
+    for(var i=0;i<parts.length;i++){
+      if(i%2){var c=parts[i].replace(/^[^\n]*\n/,'');out+='<pre><code>'+esc(c)+'</code></pre>'}
+      else{
+        var h=esc(parts[i]).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+        out+=h.split(/\n{2,}/).filter(function(x){return x.trim()}).map(function(p){var L=p.split('\n');
+          if(L.every(function(l){return /^\s*[-*•] /.test(l)}))return '<ul>'+L.map(function(l){return '<li>'+l.replace(/^\s*[-*•] /,'')+'</li>'}).join('')+'</ul>';
+          if(L.every(function(l){return /^\s*\d+[.)] /.test(l)}))return '<ol>'+L.map(function(l){return '<li>'+l.replace(/^\s*\d+[.)] /,'')+'</li>'}).join('')+'</ol>';
+          if(/^#{1,4} /.test(p))return '<h4>'+p.replace(/^#{1,4} /,'')+'</h4>';
+          return '<p>'+L.join('<br>')+'</p>'}).join('');
+      }
+    }
+    return out;
+  }
+  var GREET={morning:'Доброе утро!',day:'Добрый день!',evening:'Добрый вечер!',night:'Доброй ночи!'};
+  var SUB={morning:'Помогу спланировать день и разобраться с задачами. С чего начнём?',day:'Спросите что угодно: объясню, напишу или помогу разобраться.',evening:'Подведём итоги дня или займёмся тем, на что не хватало времени?',night:'Подумаем над идеей, разберём сложную тему или просто поговорим.'};
+  var IDEAS={
+    morning:[['План на день','Составь план на сегодня: я скажу свои дела, а ты расставишь приоритеты'],['Быстрый старт','Как быстрее взбодриться и настроиться на продуктивный день?'],['Письмо на работу','Помоги написать вежливое рабочее письмо'],['Новое за 5 минут','Расскажи интересный факт из науки и объясни его простыми словами']],
+    day:[['Объясни простыми словами','Как работают нейросети?'],['Напиши код','Функция на Python для поиска простых чисел'],['Помоги с текстом','Составь вежливое письмо с переносом встречи'],['Придумай идею','Название и концепция для мобильного приложения']],
+    evening:[['Итоги дня','Помоги подвести итоги дня и наметить три дела на завтра'],['Что приготовить','Придумай простой ужин из того, что обычно есть дома'],['Узнать новое','Объясни основы любой интересной темы за 10 минут, выбери сам'],['Расслабиться','Посоветуй, как отвлечься и спокойно провести вечер']],
+    night:[['Идея для проекта','Помоги придумать идею проекта и обсудим первые шаги'],['Разобрать тему','Объясни сложную тему шаг за шагом: я назову, а ты проверишь моё понимание'],['Заснуть легче','Дай советы, как лучше засыпать и не залипать в телефоне'],['История на ночь','Расскажи короткую увлекательную историю на ночь']]
+  };
+  var part;
+  function renderHero(){
+    feed.innerHTML='';
+    var h=document.createElement('div');h.className='hero';
+    var hr=new Date().getHours();part=hr<5?'night':hr<12?'morning':hr<18?'day':'evening';
+    h.innerHTML='<h1>'+GREET[part].replace('!',function(){return user?', '+esc(user.name)+'!':'!'})+'<br>Я <span class="grad">Shize AI</span></h1><p>'+SUB[part]+'</p>';
+    var g=document.createElement('div');g.className='chips';
+    IDEAS[part].forEach(function(it){
+      var b=document.createElement('button');b.className='chip';
+      var t=document.createElement('b');t.textContent=it[0];
+      var s=document.createElement('span');s.textContent=it[1];
+      b.appendChild(t);b.appendChild(s);
+      b.onclick=function(){ask(it[1])};
+      g.appendChild(b);
+    });
+    h.appendChild(g);feed.appendChild(h);
+  }
+  function addMsg(role,text){
+    var m=document.createElement('div');m.className='msg '+role;
+    var b=document.createElement('div');b.className='bubble';
+    if(role==='ai'){
+      var a=document.createElement('div');a.className='av';
+      a.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg>';
+      m.appendChild(a);
+    }
+    if(text!=null){role==='ai'?b.innerHTML=md(text):b.textContent=text}
+    m.appendChild(b);feed.appendChild(m);scroll.scrollTop=scroll.scrollHeight;return b;
+  }
+  function renderChat(c){
+    feed.innerHTML='';
+    c.msgs.forEach(function(m){var u=m.role==='user',x=addMsg(u?'user':'ai',u?(m.show||m.content):m.content);if(!u)addActs(x,m.content)});
+  }
+  function renderHist(){
+    hist.innerHTML='';
+    if(!chats.length){var e=document.createElement('div');e.className='empty-h';e.textContent='Здесь появятся ваши чаты';hist.appendChild(e);return}
+    var h=document.createElement('h4');h.textContent='Недавние';hist.appendChild(h);
+    chats.slice().reverse().forEach(function(c){
+      var r=document.createElement('div');r.className='r';
+      var b=document.createElement('button');b.className='t';b.textContent=c.title;
+      if(c===cur)b.setAttribute('aria-current','true');
+      b.onclick=function(){cur=c;renderChat(c);renderHist();closeMenu()};
+      var d=document.createElement('button');d.className='del';d.textContent='×';d.setAttribute('aria-label','Удалить чат');
+      d.onclick=function(){chats.splice(chats.indexOf(c),1);if(cur===c){cur=null;renderHero()}save();renderHist()};
+      r.appendChild(b);r.appendChild(d);hist.appendChild(r);
+    });
+  }
+  function md(t){
+    var parts=t.split('```'),out='';
+    for(var i=0;i<parts.length;i++){
+      if(i%2){
+        var lang=((parts[i].match(/^\s*([a-zA-Z0-9]*)/)||[])[1]||'').toLowerCase(),c=parts[i].replace(/^[^\n]*\n/,'');
+        if(lang==='svg'&&/<svg[\s>]/i.test(c)&&/<\/svg>\s*$/i.test(c.trim())&&!new RegExp('<scr'+'ipt|onload|onerror|href=','i').test(c)){
+          if(!/xmlns=/.test(c))c=c.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+          out+='<div class="svgbox"><img alt="Картинка" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(c)+'"><div class="acts"><button data-a="svg">Скачать SVG</button><button data-a="png">Скачать PNG</button></div><details><summary>Код</summary><pre><code>'+esc(c)+'</code></pre></details></div>';
+        }else out+='<pre><code>'+esc(c)+'</code></pre><div class="acts"><button data-a="copy">Копировать код</button>'+(lang==='html'?'<button data-a="prev">Предпросмотр</button>':'')+'</div>';
+      }else out+=inl(parts[i]);
+    }
+    return out;
+  }
+  function inl(s){
+    var h=esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+    return h.split(/\n{2,}/).filter(function(x){return x.trim()}).map(blk).join('');
+  }
+  function blk(p){
+    var L=p.split('\n');
+    if(/^#{1,4} /.test(L[0])){var rest=L.slice(1).join('\n');return '<h4>'+L[0].replace(/^#{1,4} /,'')+'</h4>'+(rest.trim()?blk(rest):'')}
+    if(L.length>1&&L.every(function(l){return /^\s*\|.*\|\s*$/.test(l)})){
+      var rows=L.filter(function(l){return !/^\s*\|[\s:|-]+\|\s*$/.test(l)}).map(function(l){return l.trim().replace(/^\||\|$/g,'').split('|').map(function(c){return c.trim()})});
+      return '<table>'+rows.map(function(r,i){var t=i?'td':'th';return '<tr>'+r.map(function(c){return '<'+t+'>'+c+'</'+t+'>'}).join('')+'</tr>'}).join('')+'</table>';
+    }
+    if(L.every(function(l){return /^\s*[-*•] /.test(l)}))return '<ul>'+L.map(function(l){return '<li>'+l.replace(/^\s*[-*•] /,'')+'</li>'}).join('')+'</ul>';
+    if(L.every(function(l){return /^\s*\d+[.)] /.test(l)}))return '<ol>'+L.map(function(l){return '<li>'+l.replace(/^\s*\d+[.)] /,'')+'</li>'}).join('')+'</ol>';
+    return '<p>'+L.join('<br>')+'</p>';
+  }
+  function ren(c,r,b){
+    var inp=document.createElement('input'),ok=true;inp.className='ren';inp.value=c.title;
+    r.replaceChild(inp,b);inp.focus();inp.select();
+    inp.onblur=function(){if(ok)c.title=inp.value.trim()||c.title;save();renderHist()};
+    inp.onkeydown=function(e){if(e.key==='Enter')inp.blur();if(e.key==='Escape'){ok=false;inp.blur()}};
+  }
+  function renderHist(){
+    hist.innerHTML='';
+    var q=(($('q')||{}).value||'').toLowerCase();
+    var list=chats.filter(function(c){return !q||c.title.toLowerCase().indexOf(q)>-1||c.msgs.some(function(m){return m.content.toLowerCase().indexOf(q)>-1})});
+    if(!list.length){var e=document.createElement('div');e.className='empty-h';e.textContent=q?'Ничего не найдено':'Здесь появятся ваши чаты';hist.appendChild(e);return}
+    list.slice().reverse().sort(function(a,b){return (b.pin?1:0)-(a.pin?1:0)}).forEach(function(c){
+      var r=document.createElement('div');r.className='r';
+      var b=document.createElement('button');b.className='t';b.textContent=c.title;
+      if(c===cur)b.setAttribute('aria-current','true');
+      b.onclick=function(){cur=c;renderChat(c);renderHist();closeMenu()};
+      b.ondblclick=function(){ren(c,r,b)};
+      function ib(t,l,fn,on){var x=document.createElement('button');x.className='del'+(on?' on':'');x.textContent=t;x.setAttribute('aria-label',l);x.onclick=fn;r.appendChild(x)}
+      r.appendChild(b);
+      ib('✎','Переименовать чат',function(){ren(c,r,b)});
+      ib(c.pin?'★':'☆','Закрепить чат',function(){c.pin=!c.pin;save();renderHist()},c.pin);
+      ib('×','Удалить чат',function(){chats.splice(chats.indexOf(c),1);if(cur===c){cur=null;renderHero()}save();renderHist()});
+      hist.appendChild(r);
+    });
+  }
+  function getSample(){
+    if(sampleP)return sampleP;
+    sampleP=(window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null)).then(function(s){sampleFn=s;return s}).catch(function(){return null});
+    return sampleP;
+  }
+  async function ask(text,redo){
+    if(!user)return;
+    text=(text||'').trim();var files=redo?[]:pics.slice();if((!text&&!files.length)||busy)return;if(!text)text='Опиши, что на этом фото, и вытащи всё важное.';
+    busy=true;send.disabled=false;send.classList.add('stop');send.setAttribute('aria-label','Остановить');send.innerHTML=STOP;
+    if(!cur){cur={title:text.slice(0,40),msgs:[],persona:$('mode').value};chats.push(cur);feed.innerHTML=''}
+    var imgs=files.filter(isImg),tfs=files.filter(function(f){return !isImg(f)}),ftxt='';
+    for(var k=0;k<tfs.length;k++){try{ftxt+='\n\n[Файл '+tfs[k].name+']\n'+(await tfs[k].text()).slice(0,20000)}catch(e){}}
+    if(!redo)cur.msgs.push({role:'user',show:text+(tfs.length?'\n📎 '+tfs.map(function(f){return f.name}).join(', '):''),content:text+ftxt+(imgs.length?'\n[К сообщению прикреплено фото: '+imgs.length+']':'')});
+    var ub=redo?null:addMsg('user',cur.msgs[cur.msgs.length-1].show);
+    if(imgs.length&&ub){var pc=document.createElement('div');pc.className='pics';imgs.forEach(function(f){var im=document.createElement('img');im.alt='Фото';readURL(f,im);pc.appendChild(im)});ub.appendChild(pc)}
+    renderHist();
+    if(!redo){input.value='';pics=[];renderThumbs()}grow();
+    var b=addMsg('ai',null);b.classList.add('live');b.innerHTML='<span class="dots"><i></i><i></i><i></i></span>';
+    try{
+      var s=await getSample();
+      if(!s)throw {code:'none'};
+      var msgs=cur.msgs.map(function(m,i){return {role:m.role,content:(i===0?SYS+(MODES[cur.persona||'']||''):'')+m.content}});
+      ctl=new AbortController();
+      var res=await s(msgs,{cache:false,signal:ctl.signal,modelTier:$('model').value,images:imgs.length?imgs:undefined,onText:function(o){b.innerHTML=md(o.text);scroll.scrollTop=scroll.scrollHeight}});
+      var ans=(res&&res.text)||'';
+      b.classList.remove('live');b.innerHTML=md(ans);cur.msgs.push({role:'assistant',content:ans});addActs(b,ans);save();
+    }catch(e){
+      if(e&&e.code==='cancelled'){if(e.text){b.classList.remove('live');b.innerHTML=md(e.text);cur.msgs.push({role:'assistant',content:e.text});addActs(b,e.text);save()}else{b.parentNode.remove()}done();return}
+      cur.msgs.pop();
+      var m=e&&e.code==='not_granted'?'Доступ к ИИ не разрешён. Разрешите его в окне запроса и отправьте сообщение снова.'
+        :e&&e.code==='rate_limited'?'Слишком много запросов. Подождите немного и повторите.'
+        :e&&(e.code==='images_unavailable'||e.code==='image_rejected')?'Не удалось обработать фото. Подойдут JPEG, PNG, WebP или GIF до 20 МБ.'
+        :e&&e.code==='none'?'ИИ сейчас недоступен. Попробуйте позже.'
+        :'Не удалось получить ответ. Повторите попытку.';
+      b.className='bubble err';b.textContent=m;
+    }
+    save();done();
+  }
+  function grow(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,160)+'px';send.disabled=!busy&&!input.value.trim()&&!pics.length}
+  input.addEventListener('input',grow);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask(input.value)}});
+  send.onclick=function(){if(busy){if(ctl)ctl.abort()}else ask(input.value)};
+  $('newChat').onclick=function(){cur=null;renderHero();renderHist();closeMenu();input.focus()};
+  function closeMenu(){document.body.classList.remove('open')}
+  $('menu').onclick=function(){document.body.classList.add('open')};
+  $('scrim').onclick=closeMenu;
+  var modes=['auto','light','dark'],names={auto:'Авто',light:'Светлая',dark:'Тёмная'},mi=0;
+  $('theme').onclick=function(){
+    mi=(mi+1)%3;var m=modes[mi],r=document.documentElement;
+    if(m==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',m);
+    $('themeVal').textContent=names[m];
+  };
+  var clip=$('clip'),fi=$('file'),th=$('thumbs');
+  function readURL(f,img){var r=new FileReader();r.onload=function(){img.src=r.result};r.readAsDataURL(f)}
+  function renderThumbs(){
+    th.innerHTML='';
+    pics.forEach(function(f,i){
+      var w=document.createElement('div');w.className='th';
+      var im;if(isImg(f)){im=document.createElement('img');im.alt='Прикреплённое фото';readURL(f,im)}else{im=document.createElement('div');im.className='f';im.textContent=f.name}
+      var x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Убрать фото');
+      x.onclick=function(){pics.splice(i,1);renderThumbs();grow()};
+      w.appendChild(im);w.appendChild(x);th.appendChild(w);
+    });
+    grow();
+  }
+  function addFiles(list){
+    if(!imgOK)return;
+    Array.prototype.forEach.call(list||[],function(f){
+      if((isImg(f)||/\.(txt|md|csv|json|js|py|html|css|ts|xml|log)$/i.test(f.name))&&pics.length<maxN)pics.push(f);
+    });
+    renderThumbs();input.focus();
+  }
+  clip.onclick=function(){fi.click()};
+  fi.onchange=function(){addFiles(fi.files);fi.value=''};
+  input.addEventListener('paste',function(e){var f=e.clipboardData&&e.clipboardData.files;if(f&&f.length){e.preventDefault();addFiles(f)}});
+  document.addEventListener('dragover',function(e){if(imgOK){e.preventDefault();document.body.classList.add('drag')}});
+  document.addEventListener('dragleave',function(e){if(!e.relatedTarget)document.body.classList.remove('drag')});
+  document.addEventListener('drop',function(e){e.preventDefault();document.body.classList.remove('drag');if(e.dataTransfer)addFiles(e.dataTransfer.files)});
+  MODES.draw='Сейчас ты иллюстратор. На любую просьбу рисуй векторную картинку и выдавай её одним блоком кода ```svg с полным <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">…</svg>: без скриптов, без внешних ссылок и шрифтов, плоский стиль, яркие цвета. Перед блоком одна короткая фраза, после блока предложи, что поправить. Фотореализм и сложные сцены не обещай. ';
+  var cmodes=[];try{cmodes=JSON.parse(localStorage.getItem('shize.modes')||'[]')}catch(e){}
+  function loadModes(){
+    var m=$('mode'),nw=m.querySelector('[value="__new"]');
+    Array.prototype.slice.call(m.querySelectorAll('[data-c]')).forEach(function(o){o.remove()});
+    cmodes.forEach(function(c,i){var o=document.createElement('option');o.value='c:'+i;o.textContent=c.n;o.setAttribute('data-c','1');MODES['c:'+i]=c.t+' ';m.insertBefore(o,nw)});
+  }
+  $('mode').onchange=function(){
+    if(this.value==='__new'){$('cm').hidden=false;$('cmn').focus();this.value='';return}
+    $('cm').hidden=true;$('newChat').onclick();
+  };
+  $('cms').onclick=function(){
+    var n=$('cmn').value.trim(),t=$('cmt').value.trim();if(!n||!t)return;
+    cmodes.push({n:n.slice(0,30),t:'Сейчас твоя роль: '+n.slice(0,30)+'. '+t.slice(0,800)});
+    try{localStorage.setItem('shize.modes',JSON.stringify(cmodes))}catch(e){}
+    loadModes();$('mode').value='c:'+(cmodes.length-1);$('cmn').value='';$('cmt').value='';$('cm').hidden=true;$('newChat').onclick();
+  };
+  $('cmx').onclick=function(){$('cm').hidden=true};
+  loadModes();
+  $('q').oninput=function(){renderHist()};
+  feed.addEventListener('click',async function(e){
+    var b=e.target.closest('button[data-a]');if(!b)return;
+    var a=b.getAttribute('data-a'),box=b.closest('.svgbox'),pre=b.parentNode.previousElementSibling;
+    if(a==='copy'){try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Скопировано'}catch(x){b.textContent='Не вышло'}}
+    else if(a==='prev'){
+      var n=b.parentNode.nextElementSibling;
+      if(n&&n.tagName==='IFRAME'){n.remove();return}
+      var f=document.createElement('iframe');f.setAttribute('sandbox','');f.className='prev';f.srcdoc=pre.textContent;b.parentNode.after(f);
+    }else if(box){
+      try{
+        var dl=await window.claude.use('downloads'),img=box.querySelector('img');
+        if(!dl)return;
+        if(a==='svg')await dl.save({filename:'shize-image.svg',data:decodeURIComponent(img.src.split(',').slice(1).join(','))});
+        else{
+          var w=img.naturalWidth||512,h=img.naturalHeight||512,s=1024/Math.max(w,h),cv=document.createElement('canvas');
+          cv.width=Math.round(w*s);cv.height=Math.round(h*s);
+          var cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+          var blob=await new Promise(function(r){cv.toBlob(r,'image/png')});
+          await dl.save({filename:'shize-image.png',data:blob});
+        }
+      }catch(x){}
+    }
+  });
+  $('exp').onclick=async function(){
+    if(!cur)return;
+    var t=cur.msgs.map(function(m){return (m.role==='user'?'**Вы:** ':'**Shize AI:** ')+(m.show||m.content)}).join('\n\n');
+    try{var dl=await window.claude.use('downloads');if(dl)await dl.save({filename:'shize-chat.md',data:t})}catch(e){}
+  };
+  var mic=$('mic');
+  (window.claude&&claude.use?claude.use('dictation'):Promise.resolve(null)).then(function(d){
+    if(!d)return;mic.hidden=false;
+    d.onFinal(function(r){input.value+=(input.value?' ':'')+r.text;grow()});
+    d.onState(function(s){mic.classList.toggle('on',s.state==='listening')});
+    mic.onclick=function(){if(mic.classList.contains('on'))d.stop();else d.start().catch(function(){})};
+  }).catch(function(){});
+  var AU=$('auth'),af=$('af'),aerr=$('aerr'),amode='in',fails=0,lockT=0,appEl=document.querySelector('.app');
+  function getUsers(){try{return JSON.parse(localStorage.getItem('shize.users')||'{}')}catch(e){return {}}}
+  function putUsers(u){try{localStorage.setItem('shize.users',JSON.stringify(u));return true}catch(e){return false}}
+  function b64(a){return btoa(String.fromCharCode.apply(null,a))}
+  function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+  async function hashPw(pw,salt){
+    var k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    var bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},k,256);
+    return b64(new Uint8Array(bits));
+  }
+  function setTab(m){
+    amode=m;$('tin').setAttribute('aria-selected',m==='in');$('tup').setAttribute('aria-selected',m==='up');
+    $('anw').hidden=m==='in';$('asub').textContent=m==='in'?'Войти':'Создать аккаунт';
+    $('apw').autocomplete=m==='in'?'current-password':'new-password';aerr.textContent='';aerr.classList.remove('ok');
+  }
+  function enter(email,u){
+    user={email:email,name:u.name};
+    try{localStorage.setItem('shize.session',email)}catch(e){}
+    CK='shize.chats.'+email;
+    try{chats=JSON.parse(localStorage.getItem(CK)||'[]')}catch(e){chats=[]}
+    cur=null;$('meName').textContent=u.name;AU.hidden=true;appEl.inert=false;
+    renderHero();renderHist();input.focus();
+  }
+  $('tin').onclick=function(){setTab('in')};
+  $('tup').onclick=function(){setTab('up')};
+  af.onsubmit=async function(e){
+    e.preventDefault();aerr.textContent='';aerr.classList.remove('ok');
+    if(!(window.crypto&&crypto.subtle)){aerr.textContent='Браузер не поддерживает безопасное хранение пароля.';return}
+    if(Date.now()<lockT){aerr.textContent='Слишком много попыток. Подождите минуту.';return}
+    var name=$('anm').value.trim(),email=$('aem').value.trim().toLowerCase(),pw=$('apw').value,us=getUsers();
+    try{
+      if(amode==='up'){
+        if(!name){aerr.textContent='Введите имя.';return}
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){aerr.textContent='Введите почту в формате name@example.com.';return}
+        if(pw.length<8){aerr.textContent='Пароль должен быть не короче 8 символов.';return}
+        if(us[email]){aerr.textContent='Эта почта уже зарегистрирована. Перейдите на вкладку «Вход».';return}
+        var salt=crypto.getRandomValues(new Uint8Array(16));
+        us[email]={name:name.slice(0,40),salt:b64(salt),hash:await hashPw(pw,salt)};
+        if(!putUsers(us)){aerr.textContent='Браузер не даёт сохранить аккаунт. Проверьте настройки хранилища.';return}
+        if(!getUsers()[email]){aerr.textContent='Не удалось сохранить аккаунт: браузер блокирует хранилище.';return}
+        setTab('in');$('aem').value=email;$('anm').value='';$('apw').value='';
+        aerr.classList.add('ok');aerr.textContent='Аккаунт создан! Теперь введите почту и пароль, чтобы войти.';
+        $('apw').focus();return;
+      }else{
+        var u=us[email],ok=u&&(await hashPw(pw,unb64(u.salt)))===u.hash;
+        if(!ok){fails++;if(fails>=5){lockT=Date.now()+60000;fails=0}aerr.textContent='Неверная почта или пароль.';return}
+        fails=0;enter(email,u);
+      }
+      $('apw').value='';
+    }catch(x){aerr.textContent='Что-то пошло не так. Попробуйте ещё раз.'}
+  };
+  $('out').onclick=function(){
+    var o=$('out');
+    if(busy){o.textContent='Сначала «Стоп»';setTimeout(function(){o.textContent='Выйти'},2000);return}
+    user=null;chats=[];cur=null;pics=[];renderThumbs();
+    try{localStorage.removeItem('shize.session')}catch(e){}
+    feed.innerHTML='';hist.innerHTML='';input.value='';
+    af.reset();AU.hidden=false;appEl.inert=true;setTab('in');$('aem').focus();
+  };
+  var dk=null,dkState='unavailable';
+  (window.claude&&claude.use?claude.use('desktop'):Promise.resolve(null)).then(function(d){
+    if(!d||!d.install)return;dk=d;
+    return d.install.state().then(function(s){dkState=s;if(s==='installed')$('dlt2').textContent='Открыть Shize AI'});
+  }).catch(function(){});
+  $('dlapp').onclick=function(){
+    if(dk&&dkState==='installed'&&dk.install.open){dk.install.open().catch(function(){});return}
+    if(dk&&(dkState==='available'||window.__pwa)){
+      dk.install.request().then(function(r){if(r==='installed'){dkState='installed';$('dlt2').textContent='Устанавливается…'}}).catch(function(){$('dlbox').hidden=false});
+      return;
+    }
+    $('dlbox').hidden=false;
+  };
+  $('dlx').onclick=function(){$('dlbox').hidden=true};
+  var su=getUsers(),se=null;
+  try{se=localStorage.getItem('shize.session')}catch(e){}
+  appEl.inert=true;
+  if(se&&su[se])enter(se,su[se]);else setTab('in');
+  getSample().then(async function(s){
+    if(!s)return;
+    try{var l=await s.limits();if(l&&l.images){imgOK=true;maxN=l.images.maxCount||4;if(l.images.mediaTypes)fi.accept=l.images.mediaTypes.join(',');clip.hidden=false}}catch(e){}
+  });
+})();
+</script>
+</body>
+</html>

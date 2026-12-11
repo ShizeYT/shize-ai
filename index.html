@@ -652,5 +652,168 @@ window.claude={use:async function(n){
   });
 })();
 </script>
+<script>
+(function(){
+  var USERS_KEY = 'shize.users.v1';
+  var SESS_KEY = 'shize.session.v1';
+  var mode = 'in';
+
+  var authEl = document.getElementById('auth');
+  var form = document.getElementById('af');
+  var titleEl = document.getElementById('atitle');
+  var tabIn = document.getElementById('tin');
+  var tabUp = document.getElementById('tup');
+  var nameRow = document.getElementById('anw');
+  var nameIn = document.getElementById('anm');
+  var emailIn = document.getElementById('aem');
+  var passIn = document.getElementById('apw');
+  var errEl = document.getElementById('aerr');
+  var subBtn = document.getElementById('asub');
+  var meNameEl = document.getElementById('meName');
+  var outBtn = document.getElementById('out');
+
+  function loadUsers() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveUsers(list) {
+    localStorage.setItem(USERS_KEY, JSON.stringify(list));
+  }
+
+  function loadSession() {
+    try {
+      return JSON.parse(localStorage.getItem(SESS_KEY) || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveSession(sess) {
+    if (sess) localStorage.setItem(SESS_KEY, JSON.stringify(sess));
+    else localStorage.removeItem(SESS_KEY);
+  }
+
+  function hashPass(email, pass) {
+    var src = email.trim().toLowerCase() + '::' + pass;
+    var h1 = 0x811c9dc5;
+    var h2 = 0x01000193;
+    for (var i = 0; i < src.length; i++) {
+      var c = src.charCodeAt(i);
+      h1 ^= c;
+      h1 = Math.imul(h1, 0x01000193) >>> 0;
+      h2 = (Math.imul(h2, 31) + c + i) >>> 0;
+    }
+    return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+  }
+
+  function setError(msg, isOk) {
+    if (!errEl) return;
+    errEl.textContent = msg || '';
+    errEl.classList.toggle('ok', Boolean(isOk));
+  }
+
+  function switchTab(nextMode) {
+    mode = nextMode === 'up' ? 'up' : 'in';
+    var isUp = mode === 'up';
+    if (tabIn) tabIn.setAttribute('aria-selected', String(!isUp));
+    if (tabUp) tabUp.setAttribute('aria-selected', String(isUp));
+    if (nameRow) nameRow.hidden = !isUp;
+    if (titleEl) titleEl.textContent = isUp ? 'Создать аккаунт' : 'Добро пожаловать';
+    if (subBtn) subBtn.textContent = isUp ? 'Создать аккаунт' : 'Войти';
+    setError('', false);
+  }
+
+  function applyAuthState() {
+    var sess = loadSession();
+    var users = loadUsers();
+    var active = sess && users.find(function(u) {
+      return u.email === sess.email;
+    });
+
+    if (active) {
+      window.shizeUser = { name: active.name, email: active.email };
+      if (meNameEl) meNameEl.textContent = active.name || active.email;
+      if (authEl) authEl.hidden = true;
+      if (typeof window.renderHero === 'function') window.renderHero();
+      if (typeof window.renderHist === 'function') window.renderHist();
+    } else {
+      window.shizeUser = null;
+      saveSession(null);
+      if (meNameEl) meNameEl.textContent = '';
+      if (authEl) authEl.hidden = false;
+    }
+  }
+
+  if (tabIn) tabIn.addEventListener('click', function() { switchTab('in'); });
+  if (tabUp) tabUp.addEventListener('click', function() { switchTab('up'); });
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      setError('', false);
+
+      var email = (emailIn && emailIn.value || '').trim().toLowerCase();
+      var pass = (passIn && passIn.value || '');
+      var name = (nameIn && nameIn.value || '').trim();
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setError('Введите корректную почту.');
+        return;
+      }
+      if (pass.length < 4) {
+        setError('Пароль должен быть не короче 4 символов.');
+        return;
+      }
+
+      var users = loadUsers();
+      var passHash = hashPass(email, pass);
+
+      if (mode === 'up') {
+        if (!name) name = email.split('@')[0];
+        var exists = users.some(function(u) { return u.email === email; });
+        if (exists) {
+          setError('Аккаунт с такой почтой уже существует. Переключитесь на «Вход».');
+          return;
+        }
+        users.push({ name: name, email: email, passHash: passHash });
+        saveUsers(users);
+        saveSession({ email: email });
+        if (passIn) passIn.value = '';
+        applyAuthState();
+      } else {
+        var found = users.find(function(u) { return u.email === email; });
+        if (!found) {
+          setError('Аккаунт с такой почтой не найден.');
+          return;
+        }
+        if (found.passHash !== passHash) {
+          setError('Неверный пароль.');
+          return;
+        }
+        saveSession({ email: found.email });
+        if (passIn) passIn.value = '';
+        applyAuthState();
+      }
+    });
+  }
+
+  if (outBtn) {
+    outBtn.addEventListener('click', function() {
+      saveSession(null);
+      if (passIn) passIn.value = '';
+      switchTab('in');
+      applyAuthState();
+    });
+  }
+
+  switchTab('in');
+  applyAuthState();
+})();
+</script>
 </body>
 </html>
